@@ -1,15 +1,15 @@
 import psycopg2
-import json
+import re
 
 
 def create_replication_slot(conn, slot_name="dbaudit_slot"):
     """
-    Creează un replication slot temporar, folosind plugin-ul wal2json,
-    care traduce automat schimbările din WAL în format JSON, ușor de citit.
+    Creează un replication slot temporar, folosind plugin-ul test_decoding,
+    inclus implicit în orice instalare standard de PostgreSQL.
     """
     cur = conn.cursor()
     cur.execute("""
-        SELECT pg_create_logical_replication_slot(%s, 'wal2json')
+        SELECT pg_create_logical_replication_slot(%s, 'test_decoding')
         WHERE NOT EXISTS (
             SELECT 1 FROM pg_replication_slots WHERE slot_name = %s
         );
@@ -21,7 +21,9 @@ def create_replication_slot(conn, slot_name="dbaudit_slot"):
 def read_changes(conn, slot_name="dbaudit_slot"):
     """
     Citește schimbările acumulate în slot, de la ultima citire.
-    Returnează o listă de evenimente (INSERT/UPDATE/DELETE), decodate din JSON.
+    test_decoding returnează text simplu, nu JSON, deci parsăm manual
+    liniile relevante (BEGIN/COMMIT sunt ignorate, ne interesează
+    doar INSERT/UPDATE/DELETE).
     """
     cur = conn.cursor()
     cur.execute("""
@@ -29,10 +31,17 @@ def read_changes(conn, slot_name="dbaudit_slot"):
     """, (slot_name,))
 
     events = []
-    for (raw_json,) in cur.fetchall():
-        parsed = json.loads(raw_json)
-        for change in parsed.get("change", []):
-            events.append(change)
+    pattern = re.compile(r"table (\S+): (INSERT|UPDATE|DELETE): (.*)")
+
+    for (line,) in cur.fetchall():
+        match = pattern.match(line)
+        if match:
+            table, kind, columns = match.groups()
+            events.append({
+                "table": table,
+                "kind": kind,
+                "columns": columns
+            })
 
     cur.close()
     return events
@@ -41,7 +50,7 @@ def read_changes(conn, slot_name="dbaudit_slot"):
 def drop_replication_slot(conn, slot_name="dbaudit_slot"):
     """
     Șterge slot-ul — important, altfel rămâne 'orfan' și poate bloca
-    curățarea WAL-ului pe server (exact grija menționată la tabletail al lui Dan).
+    curățarea WAL-ului pe server.
     """
     cur = conn.cursor()
     cur.execute("SELECT pg_drop_replication_slot(%s);", (slot_name,))
