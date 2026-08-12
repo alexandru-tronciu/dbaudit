@@ -25,6 +25,8 @@ def watch_postgres(dsn, interval=2):
         while True:
             events = read_changes(conn)
             for e in events:
+                if "audit_history" in e["table"] or "ddl_log" in e["table"]:
+                    continue  # evităm auto-referențierea infinită
                 kind = e["kind"]
                 color = {"INSERT": "green", "UPDATE": "yellow", "DELETE": "red"}.get(kind, "white")
                 console.print(f"[{color}]{kind}[/{color}] pe {e['table']}: {e['columns']}")
@@ -38,9 +40,10 @@ def watch_postgres(dsn, interval=2):
 
             time.sleep(interval)
     except KeyboardInterrupt:
-        print("\nOpresc și curăț replication slot-ul...")
+        print("\nOpresc ascultarea (slot-ul rămâne activ, evenimentele viitoare se acumulează)...")
     finally:
-        drop_replication_slot(conn)
+        # Slot-ul NU se șterge — persistă între rulări, ca la un CDC real,
+        # ca să nu pierdem evenimente cât timp watcher-ul e oprit.
         conn.close()
         history_conn.close()
 
