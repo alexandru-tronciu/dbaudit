@@ -56,6 +56,8 @@ of object types (table, view, index, sequence, function, schema) fixed it.
 
 ## ClickHouse: nothing extra to build
 
+![Cum funcționează partea de ClickHouse](docs/architecture-clickhouse-detail.svg)
+
 ClickHouse already logs every statement it runs, data or DDL, into
 `system.query_log` — no separate mechanism needed. The watcher polls that
 table, filters to `Insert` / `Create` / `Alter` / `Drop`, and tracks which
@@ -172,6 +174,7 @@ dbaudit/
 │   ├── history.py            # audit_history read/write
 │   └── watch.py              # the two watcher loops
 └── tests/
+    └── test_postgres_cdc.py
 ```
 
 ## License
