@@ -9,19 +9,16 @@ from src.dbaudit.history import init_history_db, save_event
 
 console = Console()
 
+HISTORY_DSN = "postgresql://dbaudit:dbaudit@localhost:5434/dbaudit_demo"
+
 
 def watch_postgres(dsn, interval=2):
-    """
-    Ascultă continuu schimbările din PostgreSQL — atât date (INSERT/UPDATE/DELETE)
-    cât și structură (CREATE/ALTER/DROP) — verificând la fiecare `interval` secunde.
-    Salvează fiecare eveniment în istoricul local (SQLite). Rulează până la Ctrl+C.
-    """
     conn = psycopg2.connect(dsn)
     conn.autocommit = True
     create_replication_slot(conn)
     last_ddl_id = 0
 
-    history_conn = init_history_db()
+    history_conn = init_history_db(HISTORY_DSN)
 
     console.print("[green]Ascult schimbări live (date + structură)... (Ctrl+C pentru oprire)[/green]")
     try:
@@ -41,7 +38,7 @@ def watch_postgres(dsn, interval=2):
 
             time.sleep(interval)
     except KeyboardInterrupt:
-        console.print("\n[cyan]Opresc și curăț replication slot-ul...[/cyan]")
+        print("\nOpresc și curăț replication slot-ul...")
     finally:
         drop_replication_slot(conn)
         conn.close()
@@ -49,16 +46,11 @@ def watch_postgres(dsn, interval=2):
 
 
 def watch_clickhouse(host, port, username, password, interval=2):
-    """
-    Ascultă continuu schimbările din ClickHouse — INSERT-uri (date) și
-    CREATE/ALTER/DROP (structură) — verificând la fiecare `interval` secunde.
-    Salvează fiecare eveniment în istoricul local (SQLite).
-    """
     import clickhouse_connect
     from src.dbaudit.clickhouse_watch import get_recent_events
 
     client = clickhouse_connect.get_client(host=host, port=port, username=username, password=password)
-    history_conn = init_history_db()
+    history_conn = init_history_db(HISTORY_DSN)
 
     seen_ids = set()
     console.print("[green]Ascult schimbări live ClickHouse (date + structură)... (Ctrl+C pentru oprire)[/green]")
