@@ -1,0 +1,33 @@
+<svg viewBox="0 0 900 340" xmlns="http://www.w3.org/2000/svg" role="img">
+<title>Terminal cu output dbaudit pentru PostgreSQL</title>
+<desc>Captura stilizata a comenzii de ascultare live PostgreSQL, aratand evenimente INSERT, UPDATE, DELETE si CREATE TABLE colorate distinct</desc>
+<rect x="0" y="0" width="900" height="340" rx="12" fill="#1e1e1e"/>
+<circle cx="24" cy="24" r="6" fill="#ff5f56"/>
+<circle cx="44" cy="24" r="6" fill="#ffbd2e"/>
+<circle cx="64" cy="24" r="6" fill="#27c93f"/>
+<text x="450" y="29" text-anchor="middle" font-family="monospace" font-size="13" fill="#9a9a9a">dbaudit watch --engine postgres</text>
+<line x1="0" y1="44" x2="900" y2="44" stroke="#333" stroke-width="1"/>
+<text x="20" y="70" font-family="monospace" font-size="13" fill="#4ec9b0">$ python run_watch.py</text>
+<text x="20" y="94" font-family="monospace" font-size="12" fill="#6a9955">Ascult schimbari live (date + structura)... (Ctrl+C pentru oprire)</text>
+
+<text x="20" y="126" font-family="monospace" font-size="13" fill="#4fc46a">INSERT</text>
+<text x="100" y="126" font-family="monospace" font-size="13" fill="#dcdcdc">pe public.test_orders: id:3 customer_name:'Ana Popescu' amount:150.00</text>
+
+<text x="20" y="154" font-family="monospace" font-size="13" fill="#e5c07b">UPDATE</text>
+<text x="100" y="154" font-family="monospace" font-size="13" fill="#dcdcdc">pe public.test_orders: id:3 amount: 150.00 → 200.00</text>
+
+<text x="20" y="182" font-family="monospace" font-size="13" fill="#e06c75">DELETE</text>
+<text x="100" y="182" font-family="monospace" font-size="13" fill="#dcdcdc">pe public.test_orders: id:2</text>
+
+<text x="20" y="210" font-family="monospace" font-size="13" fill="#c586c0" font-weight="bold">CREATE TABLE</text>
+<text x="140" y="210" font-family="monospace" font-size="13" fill="#dcdcdc">pe table public.test_final_pg</text>
+
+<text x="20" y="238" font-family="monospace" font-size="13" fill="#c586c0" font-weight="bold">ALTER TABLE</text>
+<text x="130" y="238" font-family="monospace" font-size="13" fill="#dcdcdc">pe table public.test_final_pg</text>
+
+<text x="20" y="266" font-family="monospace" font-size="13" fill="#c586c0" font-weight="bold">DROP</text>
+<text x="90" y="266" font-family="monospace" font-size="13" fill="#dcdcdc">pe table public.test_final_pg</text>
+
+<text x="20" y="300" font-family="monospace" font-size="12" fill="#6a9955">^C</text>
+<text x="50" y="300" font-family="monospace" font-size="12" fill="#6a9955">Opresc ascultarea (slot-ul ramane activ, evenimentele viitoare se acumuleaza)...</text>
+</svg>

@@ -1,0 +1,27 @@
+<svg viewBox="0 0 900 280" xmlns="http://www.w3.org/2000/svg" role="img">
+<title>Terminal cu output dbaudit pentru ClickHouse</title>
+<desc>Captura stilizata a comenzii de ascultare live ClickHouse, aratand evenimente Insert si Create colorate distinct, deduplicate prin query_id</desc>
+<rect x="0" y="0" width="900" height="280" rx="12" fill="#1e1e1e"/>
+<circle cx="24" cy="24" r="6" fill="#ff5f56"/>
+<circle cx="44" cy="24" r="6" fill="#ffbd2e"/>
+<circle cx="64" cy="24" r="6" fill="#27c93f"/>
+<text x="450" y="29" text-anchor="middle" font-family="monospace" font-size="13" fill="#9a9a9a">dbaudit watch --engine clickhouse</text>
+<line x1="0" y1="44" x2="900" y2="44" stroke="#333" stroke-width="1"/>
+<text x="20" y="70" font-family="monospace" font-size="13" fill="#4ec9b0">$ python run_watch_clickhouse.py</text>
+<text x="20" y="94" font-family="monospace" font-size="12" fill="#6a9955">Ascult schimbari live ClickHouse (date + structura)... (Ctrl+C pentru oprire)</text>
+
+<text x="20" y="126" font-family="monospace" font-size="13" fill="#c586c0" font-weight="bold">Create</text>
+<text x="90" y="126" font-family="monospace" font-size="13" fill="#dcdcdc">pe ['default.orders_ch']: CREATE TABLE IF NOT EXISTS orders_ch (id UInt32...</text>
+
+<text x="20" y="154" font-family="monospace" font-size="13" fill="#4fc46a">Insert</text>
+<text x="90" y="154" font-family="monospace" font-size="13" fill="#dcdcdc">pe ['default.orders_ch']: INSERT INTO orders_ch (id, customer_name...</text>
+
+<text x="20" y="182" font-family="monospace" font-size="13" fill="#c586c0" font-weight="bold">Alter</text>
+<text x="90" y="182" font-family="monospace" font-size="13" fill="#dcdcdc">pe ['default.orders_ch']: ALTER TABLE orders_ch ADD COLUMN region String</text>
+
+<text x="20" y="210" font-family="monospace" font-size="13" fill="#c586c0" font-weight="bold">Drop</text>
+<text x="90" y="210" font-family="monospace" font-size="13" fill="#dcdcdc">pe ['default.test_ch']: DROP TABLE test_ch</text>
+
+<text x="20" y="244" font-family="monospace" font-size="12" fill="#6a9955">^C</text>
+<text x="50" y="244" font-family="monospace" font-size="12" fill="#6a9955">Opresc ascultarea ClickHouse...</text>
+</svg>
